@@ -5,7 +5,23 @@ const taskList = document.getElementById("taskList");
 const taskCount = document.getElementById("taskCount");
 const filterButtons = document.querySelectorAll(".filter");
 
-let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let tasks = [];
+
+function loadTasks() {
+    try {
+        const savedTasks = localStorage.getItem("tasks");
+        tasks = savedTasks ? JSON.parse(savedTasks) : [];
+
+        if (!Array.isArray(tasks)) {
+            tasks = [];
+        }
+    } catch (error) {
+        tasks = [];
+        console.log("Error loading tasks:", error);
+    }
+}
+
+loadTasks();
 let currentFilter = "all";
 
 // Save tasks in LocalStorage
@@ -118,3 +134,11 @@ filterButtons.forEach(button => {
 
 // Display saved tasks when page opens
 displayTasks();
+const clearCompletedBtn = document.getElementById("clearCompleted");
+
+clearCompletedBtn.addEventListener("click", function () {
+    tasks = tasks.filter(task => !task.completed);
+
+    saveTasks();
+    displayTasks();
+});
